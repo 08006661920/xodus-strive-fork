@@ -85,6 +85,11 @@ enum SubCommand {
         #[command(subcommand)]
         action: ClepAction,
     },
+    #[command(about = "Test XSTS tokens for a title (fork addition)")]
+    Xsts {
+        title: String,
+        urls: Vec<String>,
+    },
     #[command(about = "Decode SPLicenseBlock")]
     SpLicense {
         block: String,
@@ -241,6 +246,9 @@ async fn main() -> ExitCode {
             ClepAction::Decrypt { data } => commands::clep::decrypt(data),
         },
         SubCommand::SpLicense { block } => commands::splicense::run(block),
+        SubCommand::Xsts { title, urls } => {
+            commands::xsts::run(&client, &tokens, title, urls).await
+        }
     };
 
     xodus::secrets::destroy_secrets();

@@ -89,6 +89,7 @@ pub struct XstsRequest {
 #[serde(rename_all = "PascalCase")]
 pub struct TitleMgtResponse {
     pub end_points: Vec<TitleMgtEndPoint>,
+    #[serde(default)] // title endpoints come without SignaturePolicies
     pub signature_policies: Vec<TitleMgtSignaturePolicy>,
 }
 

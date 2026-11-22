@@ -127,6 +127,20 @@ pub async fn parse_message(
                 _ => todo!("Error handling sill sucks"),
             }
         }
+        XodusMessageType::XstsTokenRequest => {
+            let string_buf = std::str::from_utf8(&buffer)?;
+            let req = quick_xml::de::from_str::<
+                xodus::models::xgameruntime::xuser::XstsTokenRequest,
+            >(string_buf)?;
+            let url = req.url.clone();
+            match super::xsts::get(context, req).await {
+                Ok(resp) => Ok(quick_xml::se::to_string(&resp)?.into_bytes()),
+                Err(e) => {
+                    tracing::error!("XSTS for {url} failed: {e}");
+                    Ok(vec![])
+                }
+            }
+        }
         _ => Err("Unimplemented".into()),
     }
 }

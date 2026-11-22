@@ -7,6 +7,34 @@
     </a>
 </p>
 
+> [!IMPORTANT]
+> **This is an unofficial, personal fork of [Xodus](https://github.com/xodus-gaming/xodus). It is not affiliated with or endorsed by the Xodus team.**
+> Please don't report problems with this fork to upstream.
+>
+> **The changes in this fork were written with an AI assistant (Claude).** Upstream does not accept AI-generated code, so none of this is proposed there.
+
+## What this fork adds: Guilty Gear -Strive- (Microsoft Store)
+
+With this fork, the Microsoft Store / Game Pass version of Guilty Gear -Strive- runs on Linux, **online and crossplay included**
+(online menu, Ranked matchmaking, Dojo/Training).
+
+It has two parts:
+- **This repo** (Xodus): `xodus-service` hands out real XSTS tokens plus the account's XUID and gamertag to the game
+  (`XstsToken` request; new `xodus-cli xsts` command for testing), and a fix in MSIXVC streaming (the cache could hit EOF on fast local sources).
+- **[xgameruntime-strive-fork](https://github.com/08006661920/xgameruntime-strive-fork)**: the C++ xgameruntime from upstream,
+  with every module Strive needs implemented (XUser with real tokens, XStore, XGameSave, XPackage, XNetworking, and more) and
+  the remaining modules as stubs.
+
+Other files:
+- `INSTALL.md`: step-by-step build and setup guide.
+- `strive.sh`: unpacks the game and launches it (`prepare` / `play`).
+- `patches/wine_winedmo.diff`: a workaround for [Xodus' Wine](https://github.com/xodus-gaming/wine) when building against FFmpeg 9 (big-endian PCM is left unconverted).
+- `tools/`: scripts used to generate C++ module skeletons from the IDL files of xgameruntime.
+
+Tested only on one machine (Arch-based distro, NVIDIA). Use at your own risk; you need to own the game.
+
+---
+
 > [!CAUTION]
 > This is an unofficial project - use at your own risk. It is not affiliated with, endorsed by, or sponsored by Microsoft or XBOX; all trademarks, product names, and company names or logos mentioned herein are the property of their respective owners.
 > This is the *only official* repository of Xodus. We are not affiliated with any other projects using our name or repository.

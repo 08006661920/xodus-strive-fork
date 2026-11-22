@@ -210,6 +210,9 @@ enum CacheWriteState {
     Idle,
     Seeking { offset: u64 },
     Writing,
+    // Local fix: tokio::fs::File reports writes done before they reach the file, so the separate
+    // cache_reader handle could hit EOF ("cache ended before cached_len") on fast local sources.
+    Flushing { written: usize },
 }
 
 pub struct PrefixCacheFile<R> {
@@ -398,9 +401,22 @@ where
                             )));
                         }
                         Poll::Ready(Ok(written)) => {
+                            self.cache_write_state = CacheWriteState::Flushing { written };
+                        }
+                        Poll::Ready(Err(err)) => {
+                            self.cache_write_state = CacheWriteState::Idle;
+                            return Poll::Ready(Err(err));
+                        }
+                    }
+                }
+                CacheWriteState::Flushing { written } => {
+                    match AsyncWrite::poll_flush(Pin::new(&mut self.cache_writer), cx) {
+                        Poll::Pending => return Poll::Pending,
+                        Poll::Ready(Ok(())) => {
                             self.pending_chunk_offset += written;
                             self.cached_len += written as u64;
                             self.cache_write_pos += written as u64;
+                            self.cache_write_state = CacheWriteState::Writing;
                             if self.pending_chunk_offset >= chunk.len() {
                                 self.pending_chunk = None;
                                 self.pending_chunk_offset = 0;
